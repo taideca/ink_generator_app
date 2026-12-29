@@ -502,22 +502,19 @@
                 id: "stage1",
                 label: "謎 1",
                 imageUrl: "", // 例: "/static/a4_sample1.png"
-                xPercent: 50,
-                yPercent: 50,
-                posTolerance: 15,
-                colorHex: "#FF5733",
-                colorTolerance: 60,
+                targets: [
+                    { xPercent: 50, yPercent: 50, posTolerance: 15, colorHex: "#FF5733", colorTolerance: 60 }
+                ],
                 shareText: "インク画像生成ツールのお試し（画像 1）で正解しました！"
             },
             {
                 id: "stage2",
                 label: "謎 2",
                 imageUrl: "", // 例: "/static/a4_sample2.png"
-                xPercent: 30,
-                yPercent: 40,
-                posTolerance: 15,
-                colorHex: "#2563EB",
-                colorTolerance: 60,
+                targets: [
+                    { xPercent: 30, yPercent: 40, posTolerance: 15, colorHex: "#2563EB", colorTolerance: 60 },
+                    { xPercent: 70, yPercent: 60, posTolerance: 15, colorHex: "#96DA69", colorTolerance: 60 }
+                ],
                 shareText: "インク画像生成ツールのお試し（画像 2）で正解しました！"
             }
         ];
@@ -730,6 +727,9 @@
             return dist <= tolerance;
         }
 
+        // 達成済みのターゲット番号を記録するセット
+        let matchedTargets = new Set();
+
         let isGeneratingTry = false;
         async function placeInkAt(event) {
             if (isGeneratingTry) return;
@@ -759,11 +759,19 @@
                 img.style.top = `${yPercent}%`;
                 canvas.appendChild(img);
 
-                const xOk = Math.abs(xPercent - stage.xPercent) <= stage.posTolerance;
-                const yOk = Math.abs(yPercent - stage.yPercent) <= stage.posTolerance;
-                const colorOk = isColorMatch(currentColor, stage.colorHex, stage.colorTolerance);
+                // 各ターゲットに対して位置・色の一致をチェック
+                stage.targets.forEach((target, idx) => {
+                    if (matchedTargets.has(idx)) return; // すでに達成済みならスキップ
+                    const xOk = Math.abs(xPercent - target.xPercent) <= target.posTolerance;
+                    const yOk = Math.abs(yPercent - target.yPercent) <= target.posTolerance;
+                    const colorOk = isColorMatch(currentColor, target.colorHex, target.colorTolerance);
+                    if (xOk && yOk && colorOk) {
+                        matchedTargets.add(idx);
+                    }
+                });
 
-                if (xOk && yOk && colorOk) {
+                // そのステージのすべてのターゲットを達成したら「正解！」ボタンを表示
+                if (stage.targets.length > 0 && matchedTargets.size === stage.targets.length) {
                     document.getElementById("hitResult").classList.remove("hidden");
                 }
             } catch (err) {
@@ -776,6 +784,7 @@
         function clearCanvas() {
             document.getElementById("a4Canvas").innerHTML = "";
             document.getElementById("hitResult").classList.add("hidden");
+            matchedTargets.clear(); // クリア・ステージ切り替え時に達成状況もリセット
         }
 
         function shareToX() {
