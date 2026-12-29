@@ -512,8 +512,8 @@
                 label: "謎 2",
                 imageUrl: "", // 例: "/static/a4_sample2.png"
                 targets: [
-                    { xPercent: 30, yPercent: 40, posTolerance: 15, colorHex: "#ff7ad5", colorTolerance: 60 },
-                    { xPercent: 70, yPercent: 60, posTolerance: 15 }
+                    { xPercent: 40, yPercent: 50, posTolerance: 10, colorHex: "#ff7ad5", colorTolerance: 60 },
+                    { xPercent: 80, yPercent: 50, posTolerance: 10 }
                 ],
                 shareText: "インク画像生成ツールのお試し（画像 2）で正解しました！"
             }
@@ -688,7 +688,7 @@
         // 達成済みのターゲット番号を記録するセット
         let matchedTargets = new Set();
         let isGeneratingTry = false;
-        
+
         const stageTabsDiv = document.getElementById("stageTabs");
         TRY_STAGES.forEach((stage, idx) => {
             const btn = document.createElement("button");
