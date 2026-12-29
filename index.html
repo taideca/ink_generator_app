@@ -685,6 +685,10 @@
 
         // お試しモードのステージ初期化・切り替え（「生成結果」と同じ nav-btn デザイン）
         let currentStageIndex = 0;
+        // 達成済みのターゲット番号を記録するセット
+        let matchedTargets = new Set();
+        let isGeneratingTry = false;
+        
         const stageTabsDiv = document.getElementById("stageTabs");
         TRY_STAGES.forEach((stage, idx) => {
             const btn = document.createElement("button");
@@ -727,10 +731,6 @@
             return dist <= tolerance;
         }
 
-        // 達成済みのターゲット番号を記録するセット
-        let matchedTargets = new Set();
-
-        let isGeneratingTry = false;
         async function placeInkAt(event) {
             if (isGeneratingTry) return;
             const canvas = document.getElementById("a4Canvas");
